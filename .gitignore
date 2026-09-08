@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+__pycache__/
+
+# Build artifacts and distributions
+dist/
+build/
+*.spec
+*.zip
+
+# OS files
+Thumbs.db
+.DS_Store
