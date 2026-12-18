@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тест захвата курсора</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font: 16px system-ui, sans-serif;
+      color: #eef4ff;
+      background: radial-gradient(circle at center, #1c3150, #090d16 70%);
+    }
+    #scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      user-select: none;
+    }
+    #scene.locked { cursor: none; }
+    .hud {
+      position: absolute;
+      z-index: 2;
+      top: 20px;
+      left: 20px;
+      max-width: 390px;
+      padding: 16px 18px;
+      border: 1px solid #496789;
+      border-radius: 12px;
+      background: #0b1422dd;
+      box-shadow: 0 8px 30px #0007;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 6px 0; color: #bfd0e8; line-height: 1.4; }
+    #status { color: #7ee787; font-weight: 700; }
+    #hint { color: #ffd479; }
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      perspective: 850px;
+    }
+    .cube {
+      width: 190px;
+      height: 190px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-18deg) rotateY(28deg);
+      transition: transform .08s linear;
+    }
+    .face {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      display: grid;
+      place-items: center;
+      border: 3px solid #d9efff;
+      opacity: .92;
+      font-size: 30px;
+      font-weight: 800;
+      text-shadow: 0 2px 5px #0008;
+      backface-visibility: visible;
+    }
+    .front  { background: #e44d61; transform: translateZ(95px); }
+    .back   { background: #7846c4; transform: rotateY(180deg) translateZ(95px); }
+    .right  { background: #e28b35; transform: rotateY(90deg) translateZ(95px); }
+    .left   { background: #2f9d75; transform: rotateY(-90deg) translateZ(95px); }
+    .top    { background: #347fd0; transform: rotateX(90deg) translateZ(95px); }
+    .bottom { background: #777f91; transform: rotateX(-90deg) translateZ(95px); }
+    .crosshair {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 18px; height: 18px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .crosshair::before, .crosshair::after {
+      content: ""; position: absolute; background: #fff;
+      box-shadow: 0 0 4px #000;
+    }
+    .crosshair::before { width: 18px; height: 2px; top: 8px; }
+    .crosshair::after { width: 2px; height: 18px; left: 8px; }
+    button {
+      margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 7px;
+      color: white; background: #2779d8; cursor: pointer; font-weight: 700;
+    }
+    button:hover { background: #398eea; }
+  </style>
+</head>
+<body>
+  <main id="scene" tabindex="0">
+    <section class="hud">
+      <h1>Тест Pointer Lock</h1>
+      <p>Кликните по сцене, чтобы захватить курсор, затем двигайте мышью и рассматривайте кубик.</p>
+      <p id="status">Статус: курсор свободен</p>
+      <p id="hint">Esc — отпустить курсор. Можно также переключить вкладку или свернуть окно.</p>
+      <button id="lockButton" type="button">Захватить курсор</button>
+    </section>
+    <div class="stage">
+      <div id="cube" class="cube" aria-label="Вращающийся кубик">
+        <div class="face front">1</div><div class="face back">2</div>
+        <div class="face right">3</div><div class="face left">4</div>
+        <div class="face top">5</div><div class="face bottom">6</div>
+      </div>
+    </div>
+    <div class="crosshair" aria-hidden="true"></div>
+  </main>
+  <script>
+    const scene = document.getElementById('scene');
+    const cube = document.getElementById('cube');
+    const status = document.getElementById('status');
+    const button = document.getElementById('lockButton');
+    let rotateX = -18;
+    let rotateY = 28;
+
+    function updateStatus(locked) {
+      scene.classList.toggle('locked', locked);
+      status.textContent = locked
+        ? 'Статус: курсор захвачен (двигайте мышью)'
+        : 'Статус: курсор свободен';
+      status.style.color = locked ? '#ffcf70' : '#7ee787';
+    }
+
+    function requestLock() {
+      scene.focus();
+      if (document.pointerLockElement !== scene) scene.requestPointerLock();
+    }
+
+    scene.addEventListener('click', requestLock);
+    button.addEventListener('click', requestLock);
+    document.addEventListener('pointerlockchange', () => {
+      updateStatus(document.pointerLockElement === scene);
+    });
+    document.addEventListener('pointerlockerror', () => {
+      status.textContent = 'Статус: браузер не разрешил захват курсора';
+      status.style.color = '#ff8080';
+    });
+    document.addEventListener('mousemove', (event) => {
+      if (document.pointerLockElement !== scene) return;
+      rotateY += event.movementX * 0.35;
+      rotateX -= event.movementY * 0.35;
+      rotateX = Math.max(-89, Math.min(89, rotateX));
+      cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+    updateStatus(false);
+  </script>
+</body>
+</html>
