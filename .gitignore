@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 .venv/
 __pycache__/
 *.pyc
@@ -7,6 +7,7 @@ __pycache__/
 build/
 dist/
 *.spec
+!Axela.spec
 
 # Browser profile / user data
 axela_data/
