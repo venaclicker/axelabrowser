@@ -1,13 +1,17 @@
-# Virtual environment
+﻿# Python
 .venv/
 __pycache__/
+*.pyc
 
-# Build artifacts and distributions
-dist/
+# Build & dist
 build/
+dist/
 *.spec
-*.zip
 
-# OS files
-Thumbs.db
-.DS_Store
+# Browser profile / user data
+axela_data/
+
+# Logs & Temp
+*.log
+_diag_*.py
+_verify_*.py
